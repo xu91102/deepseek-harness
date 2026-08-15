@@ -1,0 +1,7 @@
+{
+  "steps": [
+    { "op": "initialize" },
+    { "op": "newSession" },
+    { "op": "prompt", "text": "Call grep exactly once with pattern needle and path grep-target.txt. Then reply with exactly GREP_OK and nothing else." }
+  ]
+}

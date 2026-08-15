@@ -103,6 +103,7 @@ async function prepareFsSearchWorkspace(cwd: string): Promise<void> {
     await writeFile(target, 'fixture\n')
     await utimes(target, mtime, mtime)
   }
+  await writeFile(join(cwd, 'grep-target.txt'), 'needle\n')
 }
 
 // TODO(acp-snapshot-ownership): Move backend/product scenarios to headless while
@@ -312,6 +313,14 @@ const SCENARIOS: Scenario[] = [
     recorded: true,
     posixOnly: true,
     pinsHeader: true,
+    headerClass: 'fs-search',
+    configPath: FS_SEARCH_CONFIG,
+    prepareWorkspace: prepareFsSearchWorkspace,
+  },
+  {
+    name: 'fs-grep',
+    hasModelTurn: true,
+    recorded: false,
     headerClass: 'fs-search',
     configPath: FS_SEARCH_CONFIG,
     prepareWorkspace: prepareFsSearchWorkspace,

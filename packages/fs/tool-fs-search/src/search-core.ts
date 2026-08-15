@@ -34,12 +34,14 @@ import type { ToolExecution } from '@deepseek-ai/dsh-tools'
  */
 export const RAW_OUTPUT_MAX_BYTES = 20_000_000
 
-/**
- * Default cooperative tool-call timeout budget in milliseconds (the `timeoutMs`
- * config), attached to both tool definitions for
- * `@deepseek-ai/dsh-tool-call-timeout-policy` to enforce through `exec.signal`.
- */
-export const SEARCH_TIMEOUT_MS = 30_000
+/** Default cooperative tool-call timeout budget for `glob` in milliseconds. */
+export const GLOB_TIMEOUT_MS = 30_000
+
+/** Default cooperative tool-call timeout budget for `grep` in milliseconds. */
+export const GREP_TIMEOUT_MS = 60_000
+
+/** Compatibility alias for the former shared default; the config override remains `timeoutMs`. */
+export const SEARCH_TIMEOUT_MS = GREP_TIMEOUT_MS
 
 /**
  * Default cap in bytes on the retained stderr tail of one search run — a

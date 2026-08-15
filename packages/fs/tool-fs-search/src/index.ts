@@ -31,7 +31,7 @@ import z from '@deepseek-ai/schemastery'
 import { MAX_TIMER_DELAY_MS } from '@deepseek-ai/dsh-timeout'
 import { GLOB_MAX_RESULTS, applyGlobTool } from './glob.ts'
 import { GREP_MAX_LINE_BYTES, GREP_MAX_MATCHES, applyGrepTool } from './grep.ts'
-import { RAW_OUTPUT_MAX_BYTES, SEARCH_GRACE_MS, SEARCH_META_MAX_BYTES, SEARCH_STDERR_MAX_BYTES, SEARCH_TIMEOUT_MS } from './search-core.ts'
+import { GLOB_TIMEOUT_MS, GREP_TIMEOUT_MS, RAW_OUTPUT_MAX_BYTES, SEARCH_GRACE_MS, SEARCH_META_MAX_BYTES, SEARCH_STDERR_MAX_BYTES } from './search-core.ts'
 
 export { GLOB_MAX_RESULTS, GLOB_VCS_EXCLUDES, applyGlobTool, buildGlobCommand, formatGlobOutput, parseGlobArgs, presentGlobCall, presentGlobResult, sampleAcrossTopLevel } from './glob.ts'
 export type { GlobInput, GlobSample, GlobToolCaps } from './glob.ts'
@@ -49,6 +49,8 @@ export {
 } from './grep.ts'
 export type { GrepInput, GrepToolCaps } from './grep.ts'
 export {
+  GLOB_TIMEOUT_MS,
+  GREP_TIMEOUT_MS,
   RAW_OUTPUT_MAX_BYTES,
   SEARCH_GRACE_MS,
   SEARCH_META_MAX_BYTES,
@@ -88,7 +90,8 @@ export interface Config {
   /** Max bytes retained for one search's stderr tail; the excerpt is embedded in `SEARCH_*` error messages, never shown on success. */
   stderrMaxBytes?: number
   /**
-   * Cooperative tool-call timeout budget (ms) on both tools, enforced by
+   * Cooperative tool-call timeout override (ms) for both tools. When omitted,
+   * `glob` uses 30000 and `grep` uses 60000. Enforced by
    * `@deepseek-ai/dsh-tool-call-timeout-policy` through `exec.signal`.
    */
   timeoutMs?: number
@@ -103,11 +106,11 @@ export const Config: z<Config> = z.object({
   rawOutputMaxBytes: z.number().default(RAW_OUTPUT_MAX_BYTES),
   graceMs: z.number().default(SEARCH_GRACE_MS),
   stderrMaxBytes: z.number().default(SEARCH_STDERR_MAX_BYTES),
-  timeoutMs: z.number().default(SEARCH_TIMEOUT_MS),
+  timeoutMs: z.number(),
 })
 
 /** The shape after schemastery applied the defaults. */
-type ResolvedConfig = Required<Config>
+type ResolvedConfig = Required<Omit<Config, 'timeoutMs'>> & Pick<Config, 'timeoutMs'>
 
 /** Every search cap counts items/bytes/milliseconds — a positive integer, or retention and timeout arithmetic misbehaves silently. */
 function assertPositiveInteger(name: string, value: number): void {
@@ -138,7 +141,7 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
     throw new Error(`tool-fs-search: graceMs must be no greater than ${MAX_TIMER_DELAY_MS}`)
   }
   assertPositiveInteger('stderrMaxBytes', resolved.stderrMaxBytes)
-  assertPositiveInteger('timeoutMs', resolved.timeoutMs)
+  if (resolved.timeoutMs !== undefined) assertPositiveInteger('timeoutMs', resolved.timeoutMs)
   applyGlobTool(ctx, {
     sampleOverCapGlobResults: resolved.sampleOverCapGlobResults,
     maxResults: resolved.globMaxResults,
@@ -146,7 +149,7 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
     rawOutputMaxBytes: resolved.rawOutputMaxBytes,
     graceMs: resolved.graceMs,
     stderrMaxBytes: resolved.stderrMaxBytes,
-    timeoutMs: resolved.timeoutMs,
+    timeoutMs: resolved.timeoutMs ?? GLOB_TIMEOUT_MS,
   })
   applyGrepTool(ctx, {
     maxMatches: resolved.grepMaxMatches,
@@ -155,6 +158,6 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
     rawOutputMaxBytes: resolved.rawOutputMaxBytes,
     graceMs: resolved.graceMs,
     stderrMaxBytes: resolved.stderrMaxBytes,
-    timeoutMs: resolved.timeoutMs,
+    timeoutMs: resolved.timeoutMs ?? GREP_TIMEOUT_MS,
   })
 }
