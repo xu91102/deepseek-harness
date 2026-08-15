@@ -271,10 +271,10 @@ describe('registration', () => {
     expect(ctx.tools.get('grep')?.timeoutMs).toBe(5000)
   })
 
-  it('defaults the timeout budget to 30 seconds', async () => {
+  it('keeps glob at 30 seconds and gives grep 60 seconds by default', async () => {
     const { ctx } = await setup()
     expect(ctx.tools.get('glob')?.timeoutMs).toBe(30_000)
-    expect(ctx.tools.get('grep')?.timeoutMs).toBe(30_000)
+    expect(ctx.tools.get('grep')?.timeoutMs).toBe(60_000)
   })
 
   it('describes the modification-time head when over-cap sampling is disabled', async () => {

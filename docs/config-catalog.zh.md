@@ -2422,14 +2422,15 @@ export interface Config {
   /** Max bytes retained for one search's stderr tail; the excerpt is embedded in `SEARCH_*` error messages, never shown on success. */
   stderrMaxBytes?: number
   /**
-   * Cooperative tool-call timeout budget (ms) on both tools, enforced by
+   * Cooperative tool-call timeout override (ms) for both tools. When omitted,
+   * `glob` uses 30000 and `grep` uses 60000. Enforced by
    * `@deepseek-ai/dsh-tool-call-timeout-policy` through `exec.signal`.
    */
   timeoutMs?: number
 }
 ```
 
-来源：[`packages/fs/tool-fs-search/src/index.ts:73`](../packages/fs/tool-fs-search/src/index.ts)
+来源：[`packages/fs/tool-fs-search/src/index.ts:75`](../packages/fs/tool-fs-search/src/index.ts)
 
 <a id="deepseek-aidsh-tool-goal"></a>
 
